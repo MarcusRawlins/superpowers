@@ -1,274 +1,107 @@
-# Superpowers Extended for Claude Code
+# Superpowers for MarcusRawlins
 
-A community-maintained fork of [obra/superpowers](https://github.com/obra/superpowers) specifically for Claude Code users.
+A working fork of Superpowers organized around a cross-agent core instead of a Claude-only worldview.
 
-## Why This Fork Exists
+This fork is for real build execution across:
+- Claude Code
+- Codex
+- local runtimes and local models
+- Marcus/OpenClaw workflows that need a clear Obsidian handoff path
 
-The original Superpowers is designed as a cross-platform toolkit that works across multiple AI CLI tools (Claude Code, Codex, OpenCode, Gemini CLI). Features unique to Claude Code fall outside the scope of the upstream project due to its [cross-platform nature](https://github.com/obra/superpowers/pull/344#issuecomment-3795515617).
+The goal is simple: anytime we build something, we should be using Superpowers.
 
-This fork integrates Claude Code-native features into the Superpowers workflow.
+## What this fork is optimizing for
 
-### What We Do Differently
+Superpowers already has strong process discipline. The gap was packaging and discoverability for teams that switch between cloud agents, Codex, and local lanes.
 
-- Leverage Claude Code-native features as they're released
-- Community-driven - contributions welcome for any CC-specific enhancement
-- Track upstream - stay compatible with obra/superpowers core workflow
+This fork keeps the core skills, but makes the operating model explicit:
+- core workflow first
+- adapter-specific runtime guidance second
+- Obsidian as the durable planning and decision layer
 
-### Current Enhancements
+## Cross-agent architecture
 
-| Feature | Claude Code Version | Description |
-|---------|---------------------|-------------|
-| Native Task Management | v2.1.16+ | Dependency tracking, real-time progress visibility |
-| Structured Task Metadata | v2.1.16+ | Goal/Files/AC/Verify structure with embedded `json:metadata` |
-| Pre-commit Task Gate | v2.1.16+ | Plugin hook blocks `git commit` when tasks are incomplete |
+Read these in order:
 
-## Visual Comparison
+1. `docs/ARCHITECTURE.md`
+2. `docs/ADAPTERS.md`
+3. Runtime-specific quickstarts:
+   - `docs/README.claude.md`
+   - `docs/README.codex.md`
+   - `docs/README.local-models.md`
+   - `docs/README.openclaw.md`
+4. `docs/OBSIDIAN.md`
 
-<table>
-<tr>
-<th>Superpowers (Vanilla)</th>
-<th>Superpowers Extended CC</th>
-</tr>
-<tr>
-<td valign="top">
+## Core workflow
 
-![Vanilla](docs/screenshots/vanilla-session.png)
+This fork treats the following as the default build workflow regardless of runtime:
 
-- Tasks exist only in markdown plan
-- No runtime task visibility
-- Agent may jump ahead or skip tasks
-- Progress tracked manually by reading output
+1. `brainstorming`
+2. `writing-plans`
+3. `subagent-driven-development` when the runtime supports subagents
+4. `executing-plans` when the runtime does not
+5. `test-driven-development`
+6. `requesting-code-review`
+7. `finishing-a-development-branch`
 
-</td>
-<td valign="top">
+If you are building something new and you are not using this workflow, you are leaving quality on the table.
 
-![Extended CC](docs/screenshots/extended-cc-session.png)
+## Compatibility summary
 
-- **Dependency enforcement** - Task 2 blocked until Task 1 completes (no front-running)
-- **Execution on rails** - Native task manager keeps agent following the plan
-- **Real-time visibility** - User sees actual progress with pending/in_progress/completed states
-- **Session-aware** - TaskList shows what's done, what's blocked, what's next
+| Layer | Status | Notes |
+|---|---|---|
+| Core Superpowers skills | First-class | Shared methodology across all runtimes |
+| Claude Code | First-class | Best native tasking experience |
+| Codex | First-class | Native skill discovery plus tool mapping |
+| Local models | Supported | Use the same process, with runtime-specific fallbacks |
+| Marcus/OpenClaw lane | Supported | Uses local/runtime docs plus explicit Obsidian path |
 
-</td>
-</tr>
-</table>
+## Runtime quickstarts
 
-## Installation
+### Claude Code
 
-### Option 1: Via Marketplace (recommended)
+Start with the existing Claude-oriented setup, then follow:
+- `CLAUDE.md`
+- `docs/README.claude.md`
 
-```bash
-# Register marketplace
-/plugin marketplace add pcvelz/superpowers
+### Codex
 
-# Install plugin
-/plugin install superpowers-extended-cc@superpowers-extended-cc-marketplace
-```
+Start with:
+- `.codex/INSTALL.md`
+- `docs/README.codex.md`
 
-### Option 2: Direct URL
+### Local models and OpenClaw-adjacent workflows
 
-```bash
-/plugin install --source url https://github.com/pcvelz/superpowers.git
-```
+Start with:
+- `docs/README.local-models.md`
+- `docs/README.openclaw.md`
+- `docs/OBSIDIAN.md`
 
-### Verify Installation
+This is the right lane when you want Marcus/OpenClaw to work from the same planning system and preserve decisions in Obsidian.
 
-Check that commands appear:
+## Obsidian is part of the system
 
-```bash
-/help
-```
+This fork now treats Obsidian as part of the operating model, not an optional afterthought.
 
-```
-# Should see:
-# /superpowers-extended-cc:brainstorming - Interactive design refinement
-# /superpowers-extended-cc:writing-plans - Create implementation plan
-# /superpowers-extended-cc:executing-plans - Execute plan in batches
-```
+Use Obsidian for:
+- approved designs
+- implementation plans
+- deployment decisions
+- operating notes
+- handoff context across agents
 
-## The Basic Workflow
+See `docs/OBSIDIAN.md` for the exact pathing model.
 
-1. **brainstorming** - Activates before writing code. Refines rough ideas through questions, explores alternatives, presents design in sections for validation. Saves design document.
+## Important boundary
 
-2. **using-git-worktrees** - Activates after design approval. Creates isolated workspace on new branch, runs project setup, verifies clean test baseline.
+This repository is a working fork for MarcusRawlins operations. It is not a claim that these fork-specific docs belong upstream. If we ever propose upstream changes, we should keep them narrow, evidence-based, and approved by a human first.
 
-3. **writing-plans** - Activates with approved design. Breaks work into bite-sized tasks (2-5 minutes each). Every task has exact file paths, complete code, verification steps. *Creates native tasks with dependencies.*
+## Existing docs retained
 
-4. **subagent-driven-development** or **executing-plans** - Activates with plan. Dispatches fresh subagent per task with two-stage review (spec compliance, then code quality), or executes in batches with human checkpoints.
-
-5. **test-driven-development** - Activates during implementation. Enforces RED-GREEN-REFACTOR: write failing test, watch it fail, write minimal code, watch it pass, commit. Deletes code written before tests.
-
-6. **requesting-code-review** - Activates between tasks. Reviews against plan, reports issues by severity. Critical issues block progress.
-
-7. **finishing-a-development-branch** - Activates when tasks complete. Verifies tests, presents options (merge/PR/keep/discard), cleans up worktree.
-
-**The agent checks for relevant skills before any task.** Mandatory workflows, not suggestions.
-
-## How Native Tasks Work
-
-When `writing-plans` creates tasks, each task carries structured metadata that survives across sessions and subagent dispatch:
-
-```yaml
-TaskCreate:
-  subject: "Task 1: Add price validation to optimizer"
-  description: |
-    **Goal:** Validate input prices before optimization runs.
-
-    **Files:**
-    - Modify: `src/optimizer.py:45-60`
-    - Create: `tests/test_price_validation.py`
-
-    **Acceptance Criteria:**
-    - [ ] Negative prices raise ValueError
-    - [ ] Empty price list raises ValueError
-    - [ ] Valid prices pass through unchanged
-
-    **Verify:** `pytest tests/test_price_validation.py -v`
-
-    ```json:metadata
-    {"files": ["src/optimizer.py", "tests/test_price_validation.py"],
-     "verifyCommand": "pytest tests/test_price_validation.py -v",
-     "acceptanceCriteria": ["Negative prices raise ValueError",
-       "Empty price list raises ValueError",
-       "Valid prices pass through unchanged"]}
-    ```
-```
-
-The `json:metadata` block is embedded in the description because `TaskGet` returns the description but not the `metadata` parameter. This ensures metadata is always available — for `executing-plans` verification, `subagent-driven-development` dispatch, and `.tasks.json` cross-session resume.
-
-## What's Inside
-
-### Skills Library
-
-**Testing**
-- **test-driven-development** - RED-GREEN-REFACTOR cycle (includes testing anti-patterns reference)
-
-**Debugging**
-- **systematic-debugging** - 4-phase root cause process (includes root-cause-tracing, defense-in-depth, condition-based-waiting techniques)
-- **verification-before-completion** - Ensure it's actually fixed
-
-**Collaboration**
-- **brainstorming** - Socratic design refinement + *native task creation*
-- **writing-plans** - Detailed implementation plans + *native task dependencies*
-- **executing-plans** - Batch execution with checkpoints
-- **dispatching-parallel-agents** - Concurrent subagent workflows
-- **requesting-code-review** - Pre-review checklist
-- **receiving-code-review** - Responding to feedback
-- **using-git-worktrees** - Parallel development branches
-- **finishing-a-development-branch** - Merge/PR decision workflow
-- **subagent-driven-development** - Fast iteration with two-stage review (spec compliance, then code quality)
-
-**Meta**
-- **writing-skills** - Create new skills following best practices (includes testing methodology)
-- **using-superpowers** - Introduction to the skills system
-
-## Philosophy
-
-- **Test-Driven Development** - Write tests first, always
-- **Systematic over ad-hoc** - Process over guessing
-- **Complexity reduction** - Simplicity as primary goal
-- **Evidence over claims** - Verify before declaring success
-
-Read more: [Superpowers for Claude Code](https://blog.fsck.com/2025/10/09/superpowers/)
-
-## Contributing
-
-Contributions for Claude Code-specific enhancements are welcome!
-
-1. Fork this repository
-2. Create a branch for your enhancement
-3. Follow the `writing-skills` skill for creating and testing new skills
-4. Submit a PR
-
-See `skills/writing-skills/SKILL.md` for the complete guide.
-
-## Recommended Configuration
-
-### Disable Auto Plan Mode
-
-Claude Code may automatically enter Plan mode during planning tasks, which conflicts with the structured skill workflows in this plugin. To prevent this, add `EnterPlanMode` to your permission deny list.
-
-**In your project's `.claude/settings.json`:**
-
-```json
-{
-  "permissions": {
-    "deny": ["EnterPlanMode"]
-  }
-}
-```
-
-This blocks the model from calling `EnterPlanMode`, ensuring the brainstorming and writing-plans skills operate correctly in normal mode. See [upstream discussion](https://github.com/anthropics/claude-code/issues/23384) for context.
-
-### Block Commits With Incomplete Tasks
-
-Optional `PreToolUse` hook that blocks `git commit` while a native task is `in_progress`. Pending tasks pass through, so per-task commit flows work as intended.
-
-Opt in via `.claude/settings.local.json`:
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.claude/plugins/marketplaces/superpowers-extended-cc-marketplace/hooks/examples/pre-commit-check-tasks.sh"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-See the header of `hooks/examples/pre-commit-check-tasks.sh` for how it parses the session transcript and which task states count as open.
-
-### Block Low-Context Stop Excuses
-
-Optional `Stop`-event hook that blocks "fresh session later" / "context is full" deflections when real context usage is below 50%.
-
-Opt in via `.claude/settings.local.json`:
-
-```json
-{
-  "hooks": {
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.claude/plugins/marketplaces/superpowers-extended-cc-marketplace/hooks/examples/stop-deflection-guard.sh"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-See the header of `hooks/examples/stop-deflection-guard.sh` for the full list of blocked phrases, configuration environment variables, and fail-open behavior.
-
-## Updating
-
-Skills update automatically when you update the plugin:
-
-```bash
-/plugin update superpowers-extended-cc@superpowers-extended-cc-marketplace
-```
-
-## Upstream Compatibility
-
-This fork tracks `obra/superpowers` main branch. Changes specific to Claude Code are additive - the core workflow remains compatible.
-
-## License
-
-MIT License - see LICENSE file for details
-
-## Support
-
-- **Issues**: https://github.com/pcvelz/superpowers/issues
-- **Upstream**: https://github.com/obra/superpowers
+The repo still includes the original runtime-specific assets already present:
+- `docs/README.codex.md`
+- `docs/README.opencode.md`
+- `CLAUDE.md`
+- `GEMINI.md`
+
+This README changes the entry point: start from the shared core, then drop into the adapter that matches the runtime you are actually using.
